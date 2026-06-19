@@ -170,7 +170,7 @@
     <div class="hint" id="hint">Click the dog to start running!</div>
   </div>
 
-  <p class="instruction">Powered by <code>setInterval</code></p>
+  <p class="instruction">Powered by <code>setInterval</code> — open DevTools Console to inspect</p>
 
   <script>
     const scene   = document.getElementById('scene');
@@ -184,12 +184,13 @@
     const leg3    = document.getElementById('leg3');
     const leg4    = document.getElementById('leg4');
 
+    console.log('✅ DOM elements loaded:', { scene, dogWrap, badge, tail, tongue, leg1, leg2, leg3, leg4 });
+
     let running  = false;
-    let interval = null;  // setInterval handle
+    let interval = null;
     let dogX     = 80;
     let frame    = 0;
 
-    // 4 frames of leg positions [leg1_x2, leg1_y2, leg2_x2, leg2_y2, ...]
     const legFrames = [
       [40, 85,  60, 80,  72, 82,  80, 78],
       [44, 80,  58, 85,  70, 78,  82, 84],
@@ -204,13 +205,18 @@
       'M34 48 Q16 32 24 24',
     ];
 
+    console.log('🐾 legFrames:', legFrames);
+    console.log('🐾 tailPaths:', tailPaths);
+
     function setIdle() {
+      console.log('💤 setIdle() called — resetting all legs and tail to idle position');
       leg1.setAttribute('x2', '46'); leg1.setAttribute('y2', '82');
       leg2.setAttribute('x2', '56'); leg2.setAttribute('y2', '82');
       leg3.setAttribute('x2', '66'); leg3.setAttribute('y2', '82');
       leg4.setAttribute('x2', '76'); leg4.setAttribute('y2', '82');
       tail.setAttribute('d', 'M34 48 Q18 30 26 22');
       tongue.setAttribute('ry', '3.5');
+      console.log('💤 Idle pose set.');
     }
 
     function spawnDust() {
@@ -219,6 +225,7 @@
       dust.style.left = (dogX + 10) + 'px';
       dust.style.opacity = '0.6';
       scene.appendChild(dust);
+      console.log(`💨 spawnDust() — dust spawned at x=${dogX + 10}`);
 
       let opacity = 0.6;
       let bottom  = 97;
@@ -230,11 +237,11 @@
         if (opacity <= 0) {
           clearInterval(fadeInterval);
           dust.remove();
+          console.log('💨 Dust particle faded and removed from DOM');
         }
       }, 30);
     }
 
-    // Called every 80ms by setInterval
     function animateFrame() {
       frame = (frame + 1) % 4;
 
@@ -245,32 +252,48 @@
       leg4.setAttribute('x2', lf[6]); leg4.setAttribute('y2', lf[7]);
 
       tail.setAttribute('d', tailPaths[frame]);
-      tongue.setAttribute('ry', frame % 2 === 0 ? '4.5' : '3');
+
+      const tongueRy = frame % 2 === 0 ? '4.5' : '3';
+      tongue.setAttribute('ry', tongueRy);
 
       dogX += 3.5;
-      if (dogX > scene.offsetWidth - 130) dogX = -120;
+      const maxX = scene.offsetWidth - 130;
+      const wrapped = dogX > maxX;
+      if (wrapped) dogX = -120;
       dogWrap.style.left = dogX + 'px';
+
+      console.log(
+        `🐕 Frame ${frame} | dogX: ${dogX.toFixed(1)}px | ` +
+        `legs: [${lf}] | tail: ${tailPaths[frame]} | ` +
+        `tongue ry: ${tongueRy} | wrapped: ${wrapped}`
+      );
 
       if (frame === 0) spawnDust();
     }
 
     dogWrap.addEventListener('click', function (e) {
       e.stopPropagation();
+      console.log(`🖱️ Dog clicked! Current state → running: ${running}, interval: ${interval}`);
 
       if (!running) {
         running = true;
         badge.textContent = '🏃 Running!';
         hint.textContent  = 'Click the dog again to stop!';
-        interval = setInterval(animateFrame, 80);   // START
+        interval = setInterval(animateFrame, 80);
+        console.log(`▶️ START — setInterval created. interval ID: ${interval}`);
       } else {
         running = false;
-        clearInterval(interval);                    // STOP
+        console.log(`⏹️ STOP — clearInterval called with ID: ${interval}`);
+        clearInterval(interval);
         interval = null;
         badge.textContent = '🐾 Idle';
         hint.textContent  = 'Click the dog to start running!';
         setIdle();
+        console.log('⏹️ Interval cleared. interval is now:', interval);
       }
     });
+
+    console.log('🚀 Script fully loaded. Click the dog to begin!');
   </script>
 
 </body>
